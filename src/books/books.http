@@ -1,0 +1,61 @@
+@baseUrl = http://localhost:3000/v1/books
+
+### 1. ดึงรายการหนังสือทั้งหมด (Pagination)
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}?page=1&limit=3
+
+### 2. ดึงรายการหนังสือโดยกรองตามหมวดหมู่ (Filter)
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}?category=programming
+
+### 3. ค้นหาหนังสือ (Search)
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}/search?q=คอมพิวเตอร์
+
+### 4. ดึงข้อมูลหนังสือตามรหัส (ID ที่มีอยู่จริง)
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}/2
+
+### 5. ดึงข้อมูลหนังสือตามรหัส (ID ที่ไม่มีในระบบ - จงใจส่งข้อมูลผิดรายการที่ 1)
+# คาดหวังรหัสสถานะ: 404 Not Found
+GET {{baseUrl}}/99
+
+### 6. สร้างรายการหนังสือใหม่ด้วยข้อมูลที่ถูกต้อง
+# คาดหวังรหัสสถานะ: 201 Created
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "การออกแบบและพัฒนา API",
+  "author": "สมชาย ใจดี",
+  "category": "programming",
+  "price": 350,
+  "year": 2567
+}
+
+### 7. สร้างรายการหนังสือใหม่โดยจงใจส่งข้อมูลผิด (ขาดฟิลด์บังคับและชนิดข้อมูลผิด - จงใจส่งข้อมูลผิดรายการที่ 2)
+# คาดหวังรหัสสถานะ: 400 Bad Request
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "",
+  "price": "สามร้อยบาท"
+}
+
+### 8. ทดสอบส่งค่า Query Parameter ผิดเงื่อนไข (page=0 - จงใจส่งข้อมูลผิดรายการที่ 3)
+# คาดหวังรหัสสถานะ: 400 Bad Request
+GET {{baseUrl}}?page=0
+
+### 9. แก้ไขข้อมูลหนังสือบางส่วน (PATCH)
+# คาดหวังรหัสสถานะ: 200 OK
+PATCH {{baseUrl}}/2
+Content-Type: application/json
+
+{
+  "price": 490
+}
+
+### 10. ลบข้อมูลหนังสือตามรหัส
+# คาดหวังรหัสสถานะ: 204 No Content
+DELETE {{baseUrl}}/2npm run start:dev

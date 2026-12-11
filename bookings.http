@@ -1,0 +1,64 @@
+@baseUrl = http://localhost:3000/v1/bookings
+
+### 1. ดึงรายการจองห้องประชุมทั้งหมด (Pagination)
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}?page=1&limit=5
+
+### 2. กรองตามห้อง (room) และวันที่ (date) พร้อมกัน
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}?room=R301&date=2026-12-15
+
+### 3. ค้นหาจากชื่อผู้จองด้วย q (ไม่แยกพิมพ์เล็ก-ใหญ่)
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}/search?q=alice
+
+### 4. ดึงข้อมูลการจองรายตัว
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}/1
+
+### 5. สร้างรายการจองห้องประชุมใหม่
+# คาดหวังรหัสสถานะ: 201 Created
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "room": "R302",
+  "bookedBy": "พัชราภรณ์ อ่อนจันทร์",
+  "date": "2026-12-20",
+  "startHour": 10,
+  "hours": 2
+}
+
+### 6. แก้ไขข้อมูลการจองบางส่วน
+# คาดหวังรหัสสถานะ: 200 OK
+PATCH {{baseUrl}}/1
+Content-Type: application/json
+
+{
+  "hours": 3
+}
+
+### 7. ลบข้อมูลการจอง
+# คาดหวังรหัสสถานะ: 204 No Content
+DELETE {{baseUrl}}/1
+
+### 8. [จงใจส่งข้อมูลผิด 1] ส่งรูปแบบวันที่ (date) ไม่ตรง YYYY-MM-DD
+# คาดหวังรหัสสถานะ: 400 Bad Request
+GET {{baseUrl}}?date=15/12/2026
+
+### 9. [จงใจส่งข้อมูลผิด 2] สร้างการจองโดยระบุ startHour อยู่นอกช่วง 8-18 หรือ room ผิด
+# คาดหวังรหัสสถานะ: 400 Bad Request
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "room": "R999",
+  "bookedBy": "ผู้ทดสอบระบบ",
+  "date": "2026-12-20",
+  "startHour": 22,
+  "hours": 2
+}
+
+### 10. [จงใจส่งข้อมูลผิด 3] ดึงข้อมูลการจองรหัสที่ไม่มีในระบบ
+# คาดหวังรหัสสถานะ: 404 Not Found
+GET {{baseUrl}}/99

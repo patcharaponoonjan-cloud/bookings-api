@@ -1,0 +1,65 @@
+@baseUrl = http://localhost:3000/v1/menus
+
+### 1. ดึงรายการอาหารทั้งหมด (Pagination)
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}?page=1&limit=5
+
+### 2. กรองตามร้าน (shop) และราคาสูงสุด (maxPrice) พร้อมกัน
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}?shop=ครัวป้าแจ๋ว&maxPrice=60
+
+### 3. ค้นหาจากชื่ออาหารและชื่อร้านด้วย q (ไม่แยกพิมพ์เล็ก-ใหญ่)
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}/search?q=ป้าแจ๋ว
+
+### 4. ดึงข้อมูลเมนูอาหารรายตัว
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}/1
+
+### 5. สร้างรายการเมนูอาหารใหม่
+# คาดหวังรหัสสถานะ: 201 Created
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "ข้าวผัดหมูกรอบ",
+  "shop": "ครัวป้าแจ๋ว",
+  "category": "rice",
+  "price": 50,
+  "spicyLevel": 1
+}
+
+### 6. แก้ไขข้อมูลเมนูอาหารบางส่วน
+# คาดหวังรหัสสถานะ: 200 OK
+PATCH {{baseUrl}}/1
+Content-Type: application/json
+
+{
+  "price": 60,
+  "spicyLevel": 5
+}
+
+### 7. ลบข้อมูลเมนูอาหาร
+# คาดหวังรหัสสถานะ: 204 No Content
+DELETE {{baseUrl}}/1
+
+### 8. [จงใจส่งข้อมูลผิด 1] ส่งค่า maxPrice ติดลบหรือไม่ใช่จำนวนเต็ม
+# คาดหวังรหัสสถานะ: 400 Bad Request
+GET {{baseUrl}}?maxPrice=-10
+
+### 9. [จงใจส่งข้อมูลผิด 2] สร้างเมนูอาหารโดยส่ง category นอกเหนือที่กำหนด หรือ price เกินขอบเขต
+# คาดหวังรหัสสถานะ: 400 Bad Request
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "สเต็กเนื้อวากิว",
+  "shop": "ครัวป้าแจ๋ว",
+  "category": "steak",
+  "price": 950,
+  "spicyLevel": 0
+}
+
+### 10. [จงใจส่งข้อมูลผิด 3] ดึงข้อมูลเมนูอาหารรหัสที่ไม่มีในระบบ
+# คาดหวังรหัสสถานะ: 404 Not Found
+GET {{baseUrl}}/99

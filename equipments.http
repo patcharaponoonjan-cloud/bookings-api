@@ -1,0 +1,64 @@
+@baseUrl = http://localhost:3000/v1/equipments
+
+### 1. ดึงรายการอุปกรณ์ทั้งหมด (Pagination)
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}?page=1&limit=5
+
+### 2. กรองตาม type และ status พร้อมกัน
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}?type=camera&status=available
+
+### 3. ค้นหาชื่ออุปกรณ์ด้วย q (ไม่แยกพิมพ์เล็ก-ใหญ่)
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}/search?q=sony
+
+### 4. ดึงข้อมูลอุปกรณ์รายตัว
+# คาดหวังรหัสสถานะ: 200 OK
+GET {{baseUrl}}/1
+
+### 5. สร้างรายการอุปกรณ์ใหม่
+# คาดหวังรหัสสถานะ: 201 Created
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "กล้อง Fujifilm X-T5",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 700,
+  "year": 2567
+}
+
+### 6. แก้ไขข้อมูลอุปกรณ์บางส่วน
+# คาดหวังรหัสสถานะ: 200 OK
+PATCH {{baseUrl}}/1
+Content-Type: application/json
+
+{
+  "status": "borrowed"
+}
+
+### 7. ลบข้อมูลอุปกรณ์
+# คาดหวังรหัสสถานะ: 204 No Content
+DELETE {{baseUrl}}/1
+
+### 8. [จงใจส่งข้อมูลผิด 1] ส่ง type หรือ status ที่ไม่อยู่ในรายการที่กำหนด
+# คาดหวังรหัสสถานะ: 400 Bad Request
+GET {{baseUrl}}?type=tablet
+
+### 9. [จงใจส่งข้อมูลผิด 2] สร้างอุปกรณ์โดยระบุ pricePerDay หรือ year เกินขอบเขต
+# คาดหวังรหัสสถานะ: 400 Bad Request
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "อุปกรณ์ทดสอบ",
+  "type": "sensor",
+  "status": "available",
+  "pricePerDay": 9999,
+  "year": 2575
+}
+
+### 10. [จงใจส่งข้อมูลผิด 3] ดึงข้อมูลอุปกรณ์รหัสที่ไม่มีในระบบ
+# คาดหวังรหัสสถานะ: 404 Not Found
+GET {{baseUrl}}/99
